@@ -7,14 +7,16 @@ tags: meta/library
 ```space-lua
 libprojects = libprojects or {}
 
-function libprojects.listTagify(fullTags)
+function libprojects.listTagify(fullTags, dropTags)
+  dropTags = dropTags or {}
+  
   if not fullTags then
     return ""
   end
 
   local tags = {}
   for _, tag in ipairs(fullTags) do
-    if tag ~= "project" then
+    if not table.includes(dropTags, tag) then
       table.insert(tags, tag)
     end
   end
@@ -48,7 +50,7 @@ function libprojects.formatRow(p)
   return {
     [""] = libprojects.fmtPriority(p.priority),
     Project = "[[" .. p.name .. "]]",
-    Tags = libprojects.listTagify(p.tags),
+    Tags = libprojects.listTagify(p.tags, {"project"}),
   }
 end
 

@@ -1,6 +1,8 @@
 ---
 name: Library/lutzky/Projects
 tags: meta/library
+requires:
+  - Date tools.md
 ---
 
 # Code for main project list

@@ -1,3 +1,7 @@
+---
+name: Library/lutzky/Date tools
+tags: meta/library
+---
 These are useful for snoozing (but also other project-manage-y things).
 
 # Countdown

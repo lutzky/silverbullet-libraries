@@ -191,3 +191,73 @@ command.define {
   end,
 }
 ```
+
+# Blocker display
+```space-lua
+local function normalizeRef(ref)
+  if type(ref) ~= "string" then return nil end
+  return ref:gsub("^%[%[", ""):gsub("%]%]$", ""):gsub("|.*$", "")
+end
+
+local function isBlockedBy(project, targetName)
+  local b = project.blocked_by
+  if not b then return false end
+  if type(b) == "string" then
+    return normalizeRef(b) == targetName
+  elseif type(b) == "table" then
+    for _, v in ipairs(b) do
+      if normalizeRef(v) == targetName then
+        return true
+      end
+    end
+  end
+  return false
+end
+
+event.listen {
+  name = "hooks:renderTopWidgets",
+  run = function()
+    local meta = editor.getCurrentPageMeta()
+    if not meta or not meta.name then return end
+
+    local projects = query[[from index.tag "project"]]
+    local blocking = {}
+    for _, p in ipairs(projects) do
+      if p.name ~= meta.name and isBlockedBy(p, meta.name) then
+        table.insert(blocking, "[[" .. p.name .. "]]")
+      end
+    end
+
+    if #blocking == 0 then return end
+
+    return widget.new {
+      markdown = '<span class="sb-project-blocker"></span>**Blocking:** ' .. table.concat(blocking, ", "),
+      display = "block"
+    }
+  end
+}
+```
+
+### 2. Styling (`space-style`)
+
+```space-style
+#sb-main .cm-editor .sb-lua-top-widget:has(.sb-project-blocker) {
+  --admonition-color: var(--tone-warning, var(--ui-accent-color));
+  display: block;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--admonition-color) 35%, transparent);
+  border-left: 4px solid var(--admonition-color);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--admonition-color) 10%, transparent);
+  min-height: 0;
+  font-size: 0.9em;
+}
+
+#sb-main .cm-editor .sb-lua-top-widget:has(.sb-project-blocker) .content {
+  padding: 10px 14px;
+}
+
+#sb-main .cm-editor .sb-lua-top-widget:has(.sb-project-blocker) strong {
+  color: var(--admonition-color);
+}
+```

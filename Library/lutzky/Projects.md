@@ -5,7 +5,30 @@ requires:
   - Date tools.md
 ---
 
+```space-lua
+-- boot: true
+actionButton.define {
+  icon = "clock",
+  command = "Project: Snooze",
+  description = "Snooze",
+}
+tag.define {
+  name = "project",
+  schema = {
+    type = "object",
+    properties = {
+      status = schema.enum {"Active", "Ready", "Done", "Decided no", "Blocked"},
+      priority = schema.enum {"P0", "P1", "P2", "P3", "P4"},
+      snooze_until = schema.date(),
+      blocked_by = schema.ref(),
+    },
+    required = {"priority", "status"},
+  },
+}
+```
+
 # Code for main project list
+
 ```space-lua
 libprojects = libprojects or {}
 

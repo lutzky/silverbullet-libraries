@@ -62,7 +62,7 @@ command.define {
 
 function libprojects.fmtPriority(p)
   local m = { P0 = "🟥", P1 = "🟨", P2 = "🟩"}
-  return (m[p] or "🤷") .. p
+  return "<small class='col-narrow'>" .. (m[p] or "🤷") .. p .. "</small>"
 end
 
 function libprojects.isSnoozed(p)
@@ -73,7 +73,7 @@ end
 
 function libprojects.formatRow(p)
   return {
-    [""] = libprojects.fmtPriority(p.priority),
+    ["<span class='col-narrow'></span>"] = libprojects.fmtPriority(p.priority),
     Project = "[[" .. p.name .. "]]",
     Tags = libprojects.listTagify(p.tags, {"project"}),
   }
@@ -122,7 +122,7 @@ function libprojects.snoozed()
       not libprojects.isReminder(p)
     order by p.snooze_until, p.priority
     select {
-      [""] = libprojects.fmtPriority(p.priority),
+      ["<span class='col-narrow'></span>"] = libprojects.fmtPriority(p.priority),
       Project = "[[" .. p.name .. "]]",
       ["Snoozed until"] = p.snooze_until,
       Tags = libprojects.listTagify(p.tags),
@@ -178,11 +178,23 @@ function libprojects.inboxNotes()
   return query[[
     from p = index.subPages("Inbox")
     select {
-      Created = markdown.link(p.name, p.created),
+      ["<span class='col-narrow'>Created</span>"] = "<small class='col-narrow'>" .. markdown.link(p.name, p.created) .. "</small>",
       ["First line"] = libprojects.firstLine(p.name)
     }
   ]]
 end
+```
+
+```space-style
+table:has(.col-narrow) {
+  table-layout: auto;
+  width: 100%;
+}
+th:has(.col-narrow),
+td:has(.col-narrow) {
+  width: 1%;
+  white-space: nowrap;
+}
 ```
 
 # Snoozing
@@ -260,8 +272,6 @@ event.listen {
   end
 }
 ```
-
-### 2. Styling (`space-style`)
 
 ```space-style
 #sb-main .cm-editor .sb-lua-top-widget:has(.sb-project-blocker) {

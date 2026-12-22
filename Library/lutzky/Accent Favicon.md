@@ -1,6 +1,7 @@
 ---
 description: Dynamically recolors SilverBullet's favicon to match config.get("accentColor") (or uses config.get("favicon") if set).
 tags: meta/library
+name: Library/lutzky/Accent Favicon
 ---
 Dynamically tints SilverBullet’s favicon to match `config.get("accentColor")` (or overrides it with `config.get("favicon")` if configured).
 
